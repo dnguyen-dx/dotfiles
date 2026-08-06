@@ -3,9 +3,12 @@ set -euo pipefail
 
 BASHRC="$HOME/.bashrc"
 
+step() { printf '\n\033[1;34m==>\033[0m \033[1m%s\033[0m\n\n' "$1"; }
+
 ###############################################################################
 # Install mise and activate in .bashrc
 ###############################################################################
+step "Installing mise"
 if ! command -v mise &>/dev/null; then
     echo "Installing mise..."
     curl -fsSL https://mise.jdx.dev/install.sh | sh
@@ -26,16 +29,29 @@ source "$BASHRC"
 ###############################################################################
 # Install tools globally
 ###############################################################################
+step "Installing tools via mise"
 MISE_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/mise"
 mkdir -p "$MISE_CONFIG_DIR"
 ln -sf "$(pwd)/mise.toml" "$MISE_CONFIG_DIR/config.toml"
 
-echo "Installing tools via mise..."
 mise install
+
+###############################################################################
+# Neovim config
+###############################################################################
+step "Setting up neovim config"
+NVIM_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+NVIM_CONFIG_REPO="https://github.com/0x6475796e6861/neovim-config.git"
+if [ -d "$NVIM_CONFIG_DIR" ]; then
+    git -C "$NVIM_CONFIG_DIR" pull --ff-only
+else
+    git clone "$NVIM_CONFIG_REPO" "$NVIM_CONFIG_DIR"
+fi
 
 ###############################################################################
 # Add fish shell launch to .bashrc
 ###############################################################################
+step "Configuring fish shell"
 if ! grep -qF "# >>> dx-workstation-setup-fish >>>" "$BASHRC"; then
     cat >> "$BASHRC" << 'BLOCK'
 
@@ -49,4 +65,4 @@ BLOCK
     echo "Added fish activation to $BASHRC"
 fi
 
-echo "Done. Open a new terminal or run: source ~/.bashrc"
+step "Done — open a new terminal or run: source ~/.bashrc"
