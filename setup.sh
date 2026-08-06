@@ -49,6 +49,24 @@ else
 fi
 
 ###############################################################################
+# Tmux config (via byobu)
+###############################################################################
+step "Setting up tmux config for byobu"
+TMUX_CONFIG_DIR="$HOME/.tmux-config"
+TMUX_CONFIG_REPO="https://github.com/0x6475796e6861/tmux-config.git"
+if [ -d "$TMUX_CONFIG_DIR" ]; then
+    git -C "$TMUX_CONFIG_DIR" pull --ff-only
+else
+    git clone "$TMUX_CONFIG_REPO" "$TMUX_CONFIG_DIR"
+fi
+mkdir -p "$HOME/.byobu"
+ln -sf "$TMUX_CONFIG_DIR/tmux.conf" "$HOME/.byobu/.tmux.conf"
+ln -sf "$(pwd)/byobu/keybindings.tmux" "$HOME/.byobu/keybindings.tmux"
+if [ -n "${TMUX:-}" ]; then
+    tmux source-file /usr/share/byobu/profiles/tmuxrc
+fi
+
+###############################################################################
 # Add fish shell launch to .bashrc
 ###############################################################################
 step "Configuring fish shell"
