@@ -1,4 +1,6 @@
 [tools]
 gh = "latest"
 neovim = "latest"
+ripgrep = "latest"
+eza = "latest"
 "aqua:fish-shell/fish-shell" = "latest"
