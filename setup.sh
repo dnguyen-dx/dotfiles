@@ -61,9 +61,9 @@ else
 fi
 
 ###############################################################################
-# Tmux config (via byobu)
+# Tmux config
 ###############################################################################
-step "Setting up tmux config for byobu"
+step "Setting up tmux config"
 TMUX_CONFIG_DIR="$HOME/.tmux-config"
 TMUX_CONFIG_REPO="https://github.com/0x6475796e6861/tmux-config.git"
 if [ -d "$TMUX_CONFIG_DIR" ]; then
@@ -73,14 +73,11 @@ else
     log "Cloning tmux-config..."
     run git clone "$TMUX_CONFIG_REPO" "$TMUX_CONFIG_DIR"
 fi
-mkdir -p "$HOME/.byobu"
-log "Symlinking tmux.conf to ~/.byobu/.tmux.conf"
-ln -sf "$TMUX_CONFIG_DIR/tmux.conf" "$HOME/.byobu/.tmux.conf"
-log "Symlinking keybindings.tmux to ~/.byobu/keybindings.tmux"
-ln -sf "$(pwd)/byobu/keybindings.tmux" "$HOME/.byobu/keybindings.tmux"
+log "Symlinking tmux.conf to ~/.tmux.conf"
+ln -sf "$TMUX_CONFIG_DIR/tmux.conf" "$HOME/.tmux.conf"
 if [ -n "${TMUX:-}" ]; then
     log "Reloading tmux config..."
-    tmux source-file /usr/share/byobu/profiles/tmuxrc
+    tmux source-file "$HOME/.tmux.conf"
 fi
 
 ###############################################################################
